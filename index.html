@@ -1,0 +1,62 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Электромонтаж</title><style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f5f7;color:#111}
+header{background:#1f2937;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+#st{font-size:12px;opacity:.8}nav{display:flex;background:#fff;border-bottom:1px solid #ddd}
+nav button{flex:1;padding:12px;border:0;background:none;font-size:14px}nav button.on{border-bottom:3px solid #2563eb;font-weight:600}
+main{padding:12px;max-width:760px;margin:auto}.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 2px #0002}
+input,select,textarea{width:100%;box-sizing:border-box;padding:9px;margin:4px 0;border:1px solid #ccc;border-radius:8px;font-size:14px}
+.btn{background:#2563eb;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-size:14px}.btn.g{background:#e5e7eb;color:#111}
+.row{display:flex;gap:8px}.row>*{flex:1}.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:#dcfce7}.tag.c{background:#e5e7eb}
+.small{font-size:12px;color:#666}.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi div{background:#fff;padding:12px;border-radius:10px}
+</style></head><body>
+<header><b>Электромонтаж</b><span id="st">загрузка...</span></header>
+<nav id="nav"></nav><main id="app"></main>
+<script>
+const URL_SCRIPT="https://script.google.com/macros/s/AKfycbzRXVFayaAx8OX31ZZC6CUk6Rpy9QdobaiByACM1JyJs-miIC32qJcPJAFekxLeh1Ir/exec";
+const H=["sheet","id","date","title","status","amount_main","amount_paid","deadline_or_mode","last_date_or_wallet","flag_reconciliation","person_or_reason","comment","extra_json","updated_by","role","updated_at"];
+const TABS=[["objects","Объекты"],["dds","ДДС"],["people","Люди"],["an","Аналитика"]];
+let D={objects:[],dds:[],people:[]},tab="objects",q="",edit=null;
+const $=s=>document.querySelector(s),n=v=>Number(v)||0,fmt=v=>n(v).toLocaleString("ru-RU")+" ₽";
+const today=()=>new Date().toISOString().slice(0,10);
+const norm=s=>/закр|closed/i.test(s||"")?"closed":"active";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function st(t){$("#st").textContent=t}
+async function load(){try{const r=await fetch(URL_SCRIPT);const j=await r.json();
+ for(const k of ["objects","dds","people"])D[k]=(j[k]||[]).map(x=>({...x,status:k==="objects"?norm(x.status):x.status}));
+ st("Синхронизировано")}catch(e){st("Ошибка загрузки")}render()}
+async function save(sheet,rec){rec.sheet=sheet;rec.updated_at=new Date().toISOString();
+ const arr=D[sheet],i=arr.findIndex(x=>x.id===rec.id);if(i>=0)arr[i]=rec;else arr.push(rec);
+ try{await fetch(URL_SCRIPT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({record:rec})});st("Сохранено")}catch(e){st("Не сохранено")}render()}
+function nav(){$("#nav").innerHTML=TABS.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';edit=null;render()">${t[1]}</button>`).join("")}
+function objName(id){const o=D.objects.find(x=>x.id===id);return o?o.title:""}
+function objSelect(id,v){return `<select id="${id}"><option value="">Объект</option>${D.objects.map(o=>`<option value="${esc(o.id)}" ${o.id===v?"selected":""}>${esc(o.title)}</option>`).join("")}</select>`}
+function viewObjects(){
+ if(edit!==null){const o=edit==="new"?{id:"obj-"+Date.now().toString(36),status:"active",date:today()}:D.objects.find(x=>x.id===edit);
+  return `<div class="card"><input id="f_t" placeholder="Адрес" value="${esc(o.title)}"><div class="row"><div><span class="small">Начало</span><input id="f_s" type="date" value="${esc(o.date)}"></div><div><span class="small">Окончание</span><input id="f_e" type="date" value="${esc(o.deadline_or_mode)}"></div></div>
+  <select id="f_st"><option value="active" ${o.status==="active"?"selected":""}>В работе</option><option value="closed" ${o.status==="closed"?"selected":""}>Закрыт</option></select>
+  <div class="row"><input id="f_a" type="number" placeholder="Сумма объекта" value="${esc(o.amount_main)}"><input id="f_p" type="number" placeholder="Оплачено" value="${esc(o.amount_paid)}"></div>
+  <textarea id="f_c" placeholder="Заметки">${esc(o.comment)}</textarea><div class="row"><button class="btn" onclick="saveObj('${o.id}')">Сохранить</button><button class="btn g" onclick="edit=null;render()">Отмена</button></div></div>`}
+ const l=D.objects.filter(o=>(o.title||"").toLowerCase().includes(q.toLowerCase()));
+ return `<div class="row"><input placeholder="Поиск" value="${esc(q)}" oninput="q=this.value;render()"><button class="btn" style="flex:0 0 auto" onclick="edit='new';render()">+ Объект</button></div>`+
+ l.map(o=>`<div class="card"><div class="row"><b>${esc(o.title)}</b><span class="tag ${o.status==="closed"?"c":""}" style="flex:0 0 auto;text-align:center">${o.status==="closed"?"Закрыт":"В работе"}</span></div>
+ <div class="small">${esc(o.date)||"—"} → ${esc(o.deadline_or_mode)||"—"}</div><div>Сумма: ${fmt(o.amount_main)} · Оплачено: ${fmt(o.amount_paid)} · Остаток: ${fmt(n(o.amount_main)-n(o.amount_paid))}</div>
+ <div class="small">${esc(o.comment)}</div><div class="row" style="margin-top:6px"><button class="btn g" onclick="edit='${o.id}';render()">Изменить</button><button class="btn g" onclick="toggle('${o.id}')">${o.status==="closed"?"Открыть":"Закрыть"}</button></div></div>`).join("")}
+function saveObj(id){const old=D.objects.find(x=>x.id===id)||{};
+ save("objects",{...old,id,date:$("#f_s").value,title:$("#f_t").value||"Без названия",status:$("#f_st").value,amount_main:n($("#f_a").value),amount_paid:n($("#f_p").value),deadline_or_mode:$("#f_e").value,comment:$("#f_c").value});edit=null}
+function toggle(id){const o=D.objects.find(x=>x.id===id);save("objects",{...o,status:o.status==="closed"?"active":"closed"})}
+function viewDds(){return `<div class="card"><div class="row"><select id="d_t"><option value="income">Приход +</option><option value="expense">Расход −</option></select><input id="d_d" type="date" value="${today()}"></div>
+ <div class="row"><input id="d_a" type="number" placeholder="Сумма"><select id="d_w"><option>Карта</option><option>Наличные</option><option>Счёт</option></select></div>${objSelect("d_o","")}<input id="d_p" placeholder="Кому / от кого"><input id="d_c" placeholder="Комментарий"><button class="btn" onclick="addDds()">Добавить</button></div>`+
+ [...D.dds].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>`<div class="card"><b style="color:${x.status==="expense"?"#b91c1c":"#15803d"}">${x.status==="expense"?"−":"+"}${fmt(x.amount_main)}</b> <span class="small">${esc(x.date)} · ${esc(x.last_date_or_wallet)} · ${esc(objName(x.deadline_or_mode))}</span><div class="small">${esc(x.person_or_reason)} ${esc(x.comment)}</div></div>`).join("")}
+function addDds(){if(!n($("#d_a").value))return;save("dds",{id:"tx-"+Date.now().toString(36),date:$("#d_d").value,title:$("#d_t").value==="income"?"Приход":"Расход",status:$("#d_t").value,amount_main:n($("#d_a").value),deadline_or_mode:$("#d_o").value,last_date_or_wallet:$("#d_w").value,person_or_reason:$("#d_p").value,comment:$("#d_c").value})}
+function viewPeople(){return `<div class="card"><div class="row"><input id="p_d" type="date" value="${today()}"><input id="p_n" placeholder="Имя"></div>${objSelect("p_o","")}
+ <div class="row"><input id="p_k" type="number" placeholder="Дней" value="1"><input id="p_r" type="number" placeholder="Ставка / сумма"></div><select id="p_m"><option value="day">За день</option><option value="hours">За час</option><option value="piecework">Сделка</option></select><input id="p_c" placeholder="Что делал"><button class="btn" onclick="addP()">Записать выход</button></div>`+
+ [...D.people].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>`<div class="card"><b>${esc(x.title)}</b> <span class="small">${esc(x.date)} · ${esc(objName(x.last_date_or_wallet))}</span><div>${x.deadline_or_mode==="piecework"?fmt(x.amount_paid):n(x.amount_main)+" × "+fmt(x.amount_paid)+" = "+fmt(n(x.amount_main)*n(x.amount_paid))}</div><div class="small">${esc(x.comment)}</div></div>`).join("")}
+function addP(){if(!$("#p_n").value)return;save("people",{id:"att-"+Date.now().toString(36),date:$("#p_d").value,title:$("#p_n").value,status:"Монтажник",amount_main:n($("#p_k").value),amount_paid:n($("#p_r").value),deadline_or_mode:$("#p_m").value,last_date_or_wallet:$("#p_o").value,comment:$("#p_c").value})}
+function viewAn(){const inc=D.dds.filter(x=>x.status!=="expense").reduce((s,x)=>s+n(x.amount_main),0),exp=D.dds.filter(x=>x.status==="expense").reduce((s,x)=>s+n(x.amount_main),0);
+ const debt=D.objects.reduce((s,o)=>s+Math.max(0,n(o.amount_main)-n(o.amount_paid)),0),fot=D.people.reduce((s,x)=>s+(x.deadline_or_mode==="piecework"?n(x.amount_paid):n(x.amount_main)*n(x.amount_paid)),0);
+ const act=D.objects.filter(o=>o.status!=="closed").length;
+ return `<div class="kpi"><div>Приход<br><b>${fmt(inc)}</b></div><div>Расход<br><b>${fmt(exp)}</b></div><div>Остаток денег<br><b>${fmt(inc-exp)}</b></div><div>Долги по объектам<br><b>${fmt(debt)}</b></div><div>Начислено бригаде<br><b>${fmt(fot)}</b></div><div>Объектов в работе<br><b>${act} из ${D.objects.length}</b></div></div>`}
+function render(){nav();$("#app").innerHTML=tab==="objects"?viewObjects():tab==="dds"?viewDds():tab==="people"?viewPeople():viewAn()}
+render();load();
+</script></body></html>
