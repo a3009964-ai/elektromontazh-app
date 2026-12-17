@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Перенос объектов</title></head><body style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:24px;background:#F7FAF8;color:#202B26;line-height:1.5"><h1 style="font-size:22px;margin:0 0 12px">Перенос 11 объектов в таблицу</h1><div id="l" style="font-size:14px;margin-bottom:16px"></div><button id="b" style="padding:14px 22px;font-size:17px;border:0;border-radius:12px;background:#39836B;color:#fff">Отправить в таблицу</button><p id="r" style="margin-top:16px;font-size:15px"></p><p><a href="index.html">Открыть приложение</a></p><script>
+const U="https://script.google.com/macros/s/AKfycbzRXVFayaAx8OX31ZZC6CUk6Rpy9QdobaiByACM1JyJs-miIC32qJcPJAFekxLeh1Ir/exec";
+const R=[
+["obj-krasnopresnenskaya-10","","Скайвью, кв. 37 (м. Краснопресненская, 10 этаж)","active","",""],
+["obj-skyview-43","","Скайвью, кв. 43","active","",""],
+["obj-summer","","Primavera (метро Спартак)","active","",""],
+["obj-dmitrovskoe-nebo","2026-07-24","Дмитровское небо","closed","2026-08-31",""],
+["obj-shagala","2026-11-09","Шагала ЗИЛ","active","2026-12-04",""],
+["obj-yusupovo","2026-09-20","КП Юсупово","active","2026-10-29",""],
+["obj-otradnoe","2026-10-15","Отрадное 130 м²","active","2026-12-10",""],
+["obj-zavod","2026-11-01","Завод — сервис","closed","2026-11-11",""],
+["obj-kashtoyanca","2026-11-20","Каштоянца 12","active","2026-11-27",""],
+["obj-sofiyskaya","2026-12-07","Софийская набережная 36","active","","Новый этап: чистовая электрика. Ждём закупку розеток"],
+["obj-yuzhnaya","2026-11-19","м. Южная, институт","closed","2026-12-04",""]
+];
+document.getElementById("l").innerHTML=R.map((x,i)=>(i+1)+". "+x[2]+" — "+(x[3]==="closed"?"закрыт":"в работе")).join("<br>");
+document.getElementById("b").onclick=async function(){
+this.disabled=true;let k=0;const r=document.getElementById("r");
+for(const x of R){
+try{await fetch(U,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({record:{sheet:"objects",id:x[0],date:x[1],title:x[2],status:x[3],amount_main:0,amount_paid:0,deadline_or_mode:x[4],last_date_or_wallet:"",flag_reconciliation:false,person_or_reason:"",comment:x[5],extra_json:"[]",updated_by:"Артём",role:"owner",updated_at:new Date().toISOString()}})});k++;r.textContent="Отправлено: "+k+" из "+R.length}
+catch(e){r.textContent="Ошибка на объекте «"+x[2]+"»";return}
+}
+r.textContent="Готово: отправлено "+k+" из "+R.length+". Откройте приложение и нажмите на индикатор синхронизации.";
+};
+</script></body></html>
