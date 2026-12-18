@@ -1,4 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <title>Электромонтаж</title><style>
 *,*::before,*::after{box-sizing:border-box;border:0 solid #E5EBE7;margin:0;padding:0}
 html{line-height:1.5;-webkit-text-size-adjust:100%}
@@ -72,6 +73,19 @@ textarea.in{resize:none}
 .tst{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;background:#202B26;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60}
 @media(min-width:640px){.wrap{padding-left:24px;padding-right:24px}h1{font-size:30px}.sub{font-size:13px}.sync .tx{display:inline}.kpi{grid-template-columns:repeat(3,1fr)}.kpi>div{padding:20px}.kpi>div+div{border-top:0;border-left:1px solid #E5EBE7}.kv{font-size:24px}.bar{flex-direction:row;align-items:center;justify-content:space-between}.sw{flex:1;max-width:288px}.oc{padding:20px}.oa{font-size:16px}.g2m{grid-template-columns:1fr 1fr}.ov{padding:20px}.f.gr{grid-template-columns:repeat(6,1fr)}.g1.s3{grid-template-columns:repeat(3,1fr)}.g2.s4{grid-template-columns:repeat(4,1fr)}.fl{grid-template-columns:repeat(3,1fr)}.rw{padding-left:20px;padding-right:20px}.an{padding:20px}}
 @media(min-width:768px){body{padding-bottom:48px}.tabs{display:flex}.bn{display:none}.grid{grid-template-columns:1fr 1fr}.fab{bottom:28px}.ov{align-items:center}}
+.bn{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+html.dark body{background:#17211C;color:#E6EEE9}
+html.dark *{border-color:#2E3B35}
+html.dark .card,html.dark .kpi,html.dark .lst,html.dark .md,html.dark .sel,html.dark .sync,html.dark .chip,html.dark .bt,html.dark .bc,html.dark .sw .in{background:#202B26;border-color:#2E3B35;color:#E6EEE9}
+html.dark .in,html.dark .mi,html.dark .bd,html.dark .pb,html.dark .mb2,html.dark .wl{background:#17211C;border-color:#2E3B35;color:#E6EEE9}
+html.dark .chip.on{background:#244236;color:#9FD3BE;border-color:#244236}
+html.dark .mb2.on{background:#39836B;color:#fff;border-color:#39836B}
+html.dark .bn{background:rgba(23,33,28,.95);border-color:#2E3B35}
+html.dark .ft b,html.dark .ar .a2 b{color:#E6EEE9}
+html.dark .ra[style]{color:#E6EEE9!important}
+html.dark .ic.i{background:#244236}
+html.dark .ic.o{background:#17211C;border-color:#2E3B35}
+html.dark .ar+.ar,html.dark .lst>*+*,html.dark .kpi>div+div,html.dark .mh,html.dark .tabs,html.dark .ft{border-color:#2E3B35}
 </style></head><body>
 <header class="wrap"><div class="hl"><h1 class="tr">Электромонтаж</h1><div class="sub tr">Адрес, сроки, статус и сумма объектов</div></div>
 <div class="hr"><select class="sel" id="usr" onchange="setUser(this.value)"></select><button class="sync" onclick="refresh()"><span class="dot" id="dot"></span><span class="tx" id="stx">Синхронизировано</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></header>
@@ -138,5 +152,8 @@ function vPeople(){
 function addP(){const ids=picked.filter(w=>own()||w!==ADMIN);if(!ids.length||!D.objects.length)return;ids.forEach((w,i)=>save("people",{id:"att-"+Date.now().toString(36)+i,date:$("#p_d").value,title:w,status:"Монтажник",amount_main:n($("#p_k").value)||1,amount_paid:n($("#p_r").value),deadline_or_mode:"day",last_date_or_wallet:$("#p_o").value,comment:$("#p_c").value}));toast("Отмечено: "+ids.join(", "))}
 function vAn(){return `<div class="card an"><div class="anh"><h2>Сводка по объектам</h2><span class="tn">${D.objects.length} об.</span></div><div style="margin-top:12px">${D.objects.map(o=>`<div class="ar"><div class="a1"><div class="ad">${esc(o.title)}</div><div class="as">${o.status==="closed"?"Закрыт":"В работе"}</div></div><div class="a2 tn"><span>${dsh(o.date)} — ${dsh(o.deadline_or_mode)}</span><b>${fmt(o.amount_main)}</b></div></div>`).join("")||'<div class="emp">Объектов нет</div>'}</div></div>`}
 function render(){kpi();nav();$("#app").innerHTML=tab==="objects"?vObjects():tab==="dds"?vDds():tab==="people"?vPeople():vAn()}
+const TGW=window.Telegram&&window.Telegram.WebApp;
+function applyTg(){if(!TGW)return;const d=TGW.colorScheme==="dark";document.documentElement.classList.toggle("dark",d);const c=d?"#17211C":"#F7FAF8";try{TGW.setHeaderColor(c);TGW.setBackgroundColor(c);if(TGW.setBottomBarColor)TGW.setBottomBarColor(c)}catch(e){}}
+if(TGW){try{TGW.ready();TGW.expand();if(TGW.disableVerticalSwipes)TGW.disableVerticalSwipes();applyTg();TGW.onEvent("themeChanged",applyTg)}catch(e){}}
 render();load();
 </script></body></html>
